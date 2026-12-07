@@ -165,3 +165,4 @@ def report_csv(r, labels):
     writer.writerow([])
     writer.writerow(['Примечание','Сумма уникальных по дням/источникам не равна уникальным за период. Новые и вернувшиеся могут пересекаться. Администраторы исключены.'])
     return out.getvalue().encode('utf-8-sig')
+

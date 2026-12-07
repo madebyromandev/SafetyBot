@@ -1,6 +1,7 @@
 """Территория безопасности | СКО — информационный тестовый бот.
 
-Тестовая информационная версия: не принимает обращения, документы или персональные данные.
+Тестовая информационная версия: не принимает обращения или документы.
+Имя профиля и @username сохраняются только при добровольной регистрации.
 Кнопки связи открывают внешние каналы; бот не получает тексты обращений.
 Содержимое нуждается в редакционной и юридической проверке перед публичным запуском.
 Установка: python -m pip install python-telegram-bot
@@ -10,6 +11,7 @@
 import os
 import logging
 from stats_handlers import NOTICE, setup_analytics
+from registration import offer_registration, setup_registration
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
@@ -339,6 +341,14 @@ def detail_keyboard(lang, section, item_key):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.effective_message.text or ""
+    if text.split() and text.split()[0].split("@")[0].lower() == "/start":
+        if await offer_registration(update, context, show_start):
+            return
+    await show_start(update, context)
+
+
+async def show_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(
         "🛡️ Территория безопасности | СКО\n"
         "🛡️ Қауіпсіздік аумағы | СҚО\n\n"
@@ -414,6 +424,7 @@ def main():
         raise SystemExit("Не задан BOT_TOKEN. Добавьте токен бота в Variables на Railway.")
     app = Application.builder().token(token).build()
     setup_analytics(app, DATA, MORE)
+    setup_registration(app, show_start)
     app.add_handler(CommandHandler(["start", "language", "help", "rights", "protection", "centers", "contacts"], start))
     app.add_handler(CallbackQueryHandler(on_button))
     print("Бот запускается: polling.", flush=True)
@@ -422,4 +433,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
