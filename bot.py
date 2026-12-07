@@ -9,6 +9,7 @@
 """
 import os
 import logging
+from stats_handlers import NOTICE, setup_analytics
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
@@ -342,7 +343,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🛡️ Территория безопасности | СКО\n"
         "🛡️ Қауіпсіздік аумағы | СҚО\n\n"
         "Тестовая версия / Сынақ нұсқасы\n\n"
-        "Выберите язык / Тілді таңдаңыз:",
+        "Выберите язык / Тілді таңдаңыз:" + NOTICE,
         reply_markup=choose_language_keyboard(),
     )
 
@@ -412,11 +413,13 @@ def main():
     if not token:
         raise SystemExit("Не задан BOT_TOKEN. Добавьте токен бота в Variables на Railway.")
     app = Application.builder().token(token).build()
+    setup_analytics(app, DATA, MORE)
     app.add_handler(CommandHandler(["start", "language", "help", "rights", "protection", "centers", "contacts"], start))
     app.add_handler(CallbackQueryHandler(on_button))
     print("Бот запускается: polling.", flush=True)
-    app.run_polling(drop_pending_updates=True)
+    app.run_polling(drop_pending_updates=False)
 
 
 if __name__ == "__main__":
     main()
+
